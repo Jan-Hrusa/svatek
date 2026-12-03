@@ -9,10 +9,10 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(pointer: fine)").matches;
 
-  const ORDER = ["intro", "breakfast", "morning", "lunch", "game", "afternoon", "dinner", "mood", "finale"];
+  const ORDER = ["intro", "breakfast", "morning", "lunch", "game", "afternoon", "dinner", "evening", "mood", "finale"];
   const DOTS = {
     intro: "💗", breakfast: "☀️", morning: "✨", lunch: "🍽️", game: "⭕",
-    afternoon: "🌸", dinner: "🕯️", mood: "😊", finale: "🌙"
+    afternoon: "🌸", dinner: "🕯️", evening: "🎀", mood: "😊", finale: "🌙"
   };
   const LOVE = ["💗", "💕", "💖", "😊", "🥰", "✨", "💞", "😍"];
   const UI = C.ui;
@@ -133,7 +133,7 @@
     const r = ["intro"];
     const steps = [
       ["breakfast", state.started], ["morning", state.breakfast], ["lunch", state.morning],
-      ["game", state.lunch], ["afternoon", game.finished > 0], ["dinner", state.afternoon], ["mood", state.dinner],
+      ["game", state.lunch], ["afternoon", game.finished > 0], ["dinner", state.afternoon], ["evening", state.dinner], ["mood", state.evening],
       ["finale", state.mood >= C.mood.minAllowed]
     ];
     for (const [scene, ok] of steps) { if (!ok) break; r.push(scene); }
@@ -210,7 +210,7 @@
     const idx = id === "locked" ? gateIdx + 0.5 : ORDER.indexOf(id);
     $$(".timeline-dots button").forEach((b, i) => b.classList.toggle("active", i === idx));
     $(".timeline-fill").style.width = Math.min(1, idx / (ORDER.length - 1)) * 100 + "%";
-    if (id === "morning") armScratchSkip();
+    if (armSkip[id]) armSkip[id]();
     if (id === "finale" && !celebrated) { celebrated = true; setTimeout(confettiRain, 500); }
   }
 
@@ -264,7 +264,11 @@
     if (heartClicks >= 5) { heartClicks = 0; openSecret(); }
   });
   const secret = $(".secret");
-  function openSecret() { secret.hidden = false; $(".secret-close").focus(); }
+  function openSecret() {
+    secret.hidden = false;
+    $(".secret-close").focus();
+    if (!state.secret) { state.secret = true; save(); updateTicket(); }
+  }
   $(".secret-close").addEventListener("click", (e) => { secret.hidden = true; burst(e.clientX, e.clientY, 16); });
   secret.addEventListener("click", (e) => { if (e.target === secret) secret.hidden = true; });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") secret.hidden = true; });
@@ -353,105 +357,117 @@
   });
   makeRunaway($("#lunch .runaway"));
 
-  /* ---------- Scratch card ---------- */
-  const scratch = $(".scratch");
-  const cv = $(".scratch-cover");
-  const ctx = cv.getContext("2d");
-  const skipBtn = $(".scratch-skip");
-  let drawing = false, last = null, moves = 0, painted = false;
+  /* ---------- Scratch cards (morning and evening surprise) ---------- */
+  let scratching = false; // pauses the cursor heart trail while she scratches
 
-  function paintCover() {
-    const r = cv.getBoundingClientRect();
-    if (!r.width || state.morning) return;
-    const dpr = window.devicePixelRatio || 1;
-    cv.width = Math.round(r.width * dpr);
-    cv.height = Math.round(r.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.globalCompositeOperation = "source-over";
-    const g = ctx.createLinearGradient(0, 0, r.width, r.height);
-    g.addColorStop(0, "#ffb3cf");
-    g.addColorStop(1, "#ff5c95");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, r.width, r.height);
-    ctx.fillStyle = "rgba(255,255,255,0.22)";
-    ctx.font = "20px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    for (let y = 24, row = 0; y < r.height; y += 46, row++) {
-      for (let x = row % 2 ? 46 : 23; x < r.width; x += 46) ctx.fillText("♥", x, y);
+  function setupScratch(id) {
+    const cfg = C[id];
+    const root = $(`#${id} .scratch`);
+    const cv = $(".scratch-cover", root);
+    const ctx = cv.getContext("2d");
+    const skipBtn = $(".scratch-skip", root);
+    let drawing = false, last = null, strokes = 0, painted = false, skipArmed = false;
+
+    function paintCover() {
+      const r = cv.getBoundingClientRect();
+      if (!r.width || state[id]) return;
+      const dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(r.width * dpr);
+      cv.height = Math.round(r.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalCompositeOperation = "source-over";
+      const g = ctx.createLinearGradient(0, 0, r.width, r.height);
+      g.addColorStop(0, "#ffb3cf");
+      g.addColorStop(1, "#ff5c95");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, r.width, r.height);
+      ctx.fillStyle = "rgba(255,255,255,0.22)";
+      ctx.font = "20px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let y = 24, row = 0; y < r.height; y += 46, row++) {
+        for (let x = row % 2 ? 46 : 23; x < r.width; x += 46) ctx.fillText("♥", x, y);
+      }
+      ctx.fillStyle = "#fff";
+      ctx.font = "italic 300 44px Fraunces, Georgia, serif";
+      ctx.fillText(cfg.scratchHint, r.width / 2, r.height / 2 - 10);
+      ctx.font = "400 15px Outfit, sans-serif";
+      ctx.fillText(cfg.scratchSub, r.width / 2, r.height / 2 + 32);
+      painted = true;
     }
-    ctx.fillStyle = "#fff";
-    ctx.font = "italic 300 44px Fraunces, Georgia, serif";
-    ctx.fillText(C.morning.scratchHint, r.width / 2, r.height / 2 - 10);
-    ctx.font = "400 15px Outfit, sans-serif";
-    ctx.fillText(C.morning.scratchSub, r.width / 2, r.height / 2 + 32);
-    painted = true;
+
+    function scratchLine(a, b) {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.lineWidth = 48;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
+
+    function scratchedShare() {
+      const { data } = ctx.getImageData(0, 0, cv.width, cv.height);
+      let clear = 0, total = 0;
+      for (let i = 3; i < data.length; i += 4 * 16) { total++; if (data[i] === 0) clear++; }
+      return clear / total;
+    }
+
+    function reveal() {
+      drawing = scratching = false;
+      if (state[id]) return;
+      state[id] = true;
+      save();
+      root.classList.add("revealed");
+      skipBtn.hidden = true;
+      const r = root.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 24);
+      toast(UI.surprise);
+      refresh();
+      updateTicket();
+    }
+
+    const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+    cv.addEventListener("pointerdown", (e) => {
+      if (!painted) paintCover();
+      drawing = scratching = true;
+      cv.setPointerCapture(e.pointerId);
+      last = pos(e);
+      scratchLine(last, { x: last.x + 0.1, y: last.y });
+    });
+    cv.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const p = pos(e);
+      scratchLine(last, p);
+      last = p;
+      if (++strokes % 20 === 0 && scratchedShare() > 0.5) reveal();
+    });
+    const stop = () => {
+      if (!drawing) return;
+      drawing = scratching = false;
+      if (scratchedShare() > 0.5) reveal();
+    };
+    cv.addEventListener("pointerup", stop);
+    cv.addEventListener("pointercancel", stop);
+    skipBtn.addEventListener("click", reveal);
+
+    if (state[id]) root.classList.add("revealed");
+    else {
+      if ("ResizeObserver" in window) new ResizeObserver(() => paintCover()).observe(cv);
+      // Repaint once the bundled fonts are ready, unless she has already started scratching
+      if (document.fonts) document.fonts.ready.then(() => { if (!strokes && !drawing) paintCover(); });
+    }
+
+    // Offer a shortcut if she hasn't scratched 9 s after arriving
+    return function armSkip() {
+      if (skipArmed || state[id]) return;
+      skipArmed = true;
+      setTimeout(() => { if (!state[id]) skipBtn.hidden = false; }, 9000);
+    };
   }
 
-  function scratchLine(a, b) {
-    ctx.globalCompositeOperation = "destination-out";
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = 48;
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
-  }
-
-  function scratchedShare() {
-    const { data } = ctx.getImageData(0, 0, cv.width, cv.height);
-    let clear = 0, total = 0;
-    for (let i = 3; i < data.length; i += 4 * 16) { total++; if (data[i] === 0) clear++; }
-    return clear / total;
-  }
-
-  function revealScratch() {
-    if (state.morning) return;
-    state.morning = true;
-    save();
-    scratch.classList.add("revealed");
-    skipBtn.hidden = true;
-    const r = scratch.getBoundingClientRect();
-    burst(r.left + r.width / 2, r.top + r.height / 2, 24);
-    toast(UI.surprise);
-    refresh();
-    updateTicket();
-  }
-
-  const pos = (e) => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-  cv.addEventListener("pointerdown", (e) => {
-    if (!painted) paintCover();
-    drawing = true;
-    cv.setPointerCapture(e.pointerId);
-    last = pos(e);
-    scratchLine(last, { x: last.x + 0.1, y: last.y });
-  });
-  cv.addEventListener("pointermove", (e) => {
-    if (!drawing) return;
-    const p = pos(e);
-    scratchLine(last, p);
-    last = p;
-    if (++moves % 20 === 0 && scratchedShare() > 0.5) { drawing = false; revealScratch(); }
-  });
-  const stop = () => { if (drawing) { drawing = false; if (scratchedShare() > 0.5) revealScratch(); } };
-  cv.addEventListener("pointerup", stop);
-  cv.addEventListener("pointercancel", stop);
-  skipBtn.addEventListener("click", revealScratch);
-
-  if (state.morning) scratch.classList.add("revealed");
-  else {
-    if ("ResizeObserver" in window) new ResizeObserver(() => paintCover()).observe(cv);
-    // Repaint once the bundled fonts are ready, unless she has already started scratching
-    if (document.fonts) document.fonts.ready.then(() => { if (!moves && !drawing) paintCover(); });
-  }
-
-  let skipArmed = false;
-  function armScratchSkip() {
-    if (skipArmed || state.morning) return;
-    skipArmed = true;
-    setTimeout(() => { if (!state.morning) skipBtn.hidden = false; }, 9000);
-  }
+  const armSkip = { morning: setupScratch("morning"), evening: setupScratch("evening") };
 
   /* ---------- Let fate decide (dinner) ---------- */
   let spinning = false;
@@ -709,14 +725,18 @@
 
   function planRows() {
     const m = C.morning.activity;
-    return [
+    const rows = [
       [UI.steps.breakfast, find("breakfast")],
       [UI.steps.morning, state.morning ? m : null],
       [UI.steps.lunch, find("lunch") && { ...find("lunch"), meta: `${find("lunch").text} · ${find("lunch").meta}` }],
       [UI.steps.game, game.finished ? { emoji: game.won ? "🎁" : "⭕", title: game.won ? C.game.ticketWon : C.game.ticketLost, meta: "" } : null],
       [UI.steps.afternoon, find("afternoon")],
-      [UI.steps.dinner, find("dinner")]
+      [UI.steps.dinner, find("dinner")],
+      [UI.steps.evening, state.evening ? C.evening.activity : null]
     ];
+    // The hidden heart gift only appears once she has found it
+    if (state.secret) rows.push([UI.steps.secret, { emoji: "🙈", title: C.secretTicket, meta: "" }]);
+    return rows;
   }
 
   function updateTicket() {
@@ -725,8 +745,11 @@
     planRows().forEach(([step, o]) => {
       const li = el("li");
       const what = el("span", "what");
-      what.append(el("span", "t", step), el("span", "name", o ? o.title : UI.notChosen));
-      if (!o || o.meta) what.append(el("span", "where", o ? o.meta : "…"));
+      // Two lines per row: what, then "STEP · where"
+      const sub = el("span", "where");
+      sub.append(el("span", "t", step));
+      if (o && o.meta) sub.append(document.createTextNode(" · " + cz(o.meta)));
+      what.append(el("span", "name", o ? o.title : UI.notChosen), sub);
       li.append(el("span", "e", o ? o.emoji : "❔"), what);
       list.append(li);
     });
@@ -817,7 +840,7 @@
     let lx = 0, ly = 0, lt = 0;
     document.addEventListener("pointermove", (e) => {
       const now = performance.now();
-      if (now - lt < 60 || Math.hypot(e.clientX - lx, e.clientY - ly) < 40 || drawing) return;
+      if (now - lt < 60 || Math.hypot(e.clientX - lx, e.clientY - ly) < 40 || scratching) return;
       lx = e.clientX; ly = e.clientY; lt = now;
       const s = el("span", "fx", pick(["💗", "💕", "✨"]));
       s.style.fontSize = rand(10, 15) + "px";

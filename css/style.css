@@ -26,6 +26,7 @@ body[data-scene="lunch"]     { --bg: #ffe8ef; }
 body[data-scene="game"]      { --bg: #ffe5f0; }
 body[data-scene="afternoon"] { --bg: #fde3ec; }
 body[data-scene="dinner"]    { --bg: #f7dbe8; }
+body[data-scene="evening"]   { --bg: #f3d8e9; }
 body[data-scene="mood"]      { --bg: #eed6e8; }
 body[data-scene="finale"]    { --bg: #2e1427; }
 body[data-scene="locked"]    { --bg: #f4e6ee; }
@@ -514,7 +515,6 @@ body:not(.started) .scroll-cue { visibility: hidden; }
   animation: pop 0.6s var(--ease);
 }
 .game-prize-title { font-family: var(--serif); font-size: 1.5rem; }
-.game-prize p:last-child { color: var(--muted); }
 .game-foot { display: flex; align-items: center; gap: 16px; min-height: 52px; }
 .game-tries { color: var(--muted); font-size: 0.95rem; }
 
@@ -648,13 +648,13 @@ body[data-scene="finale"] .timeline-track { background: rgba(255, 255, 255, 0.18
   display: grid;
   grid-template-columns: 40px 1fr;
   align-items: center;
-  padding: 12px 0;
+  padding: 9px 0;
   border-bottom: 1px solid var(--line);
 }
 .ticket-list li:last-child { border-bottom: 0; }
-.ticket-list .t { display: block; font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent-deep); font-weight: 500; }
+.ticket-list .t { font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-deep); font-weight: 500; }
 .ticket-list .e { font-size: 1.4rem; }
-.ticket-list .what { font-weight: 500; min-width: 0; }
+.ticket-list .what { font-weight: 500; min-width: 0; line-height: 1.35; }
 .ticket-list .name { display: block; }
 .ticket-list .where { display: block; font-size: 0.82rem; color: var(--muted); font-weight: 350; }
 .ticket-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }

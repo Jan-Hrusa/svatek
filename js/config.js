@@ -7,7 +7,7 @@ window.DAY_CONFIG = {
 
   /* ===== BRÁNA: kam až se může dostat =====
      Poslední sekce, kterou smí otevřít. Za ní uvidí jen „zamčeno“.
-     Pořadí: "intro" → "breakfast" → "morning" → "lunch" → "game" → "afternoon" → "dinner" → "mood" → "finale"
+     Pořadí: "intro" → "breakfast" → "morning" → "lunch" → "game" → "afternoon" → "dinner" → "evening" → "mood" → "finale"
      Pro odemčení dalšího kousku dne přepiš hodnotu na další sekci a ulož (online: commit + push).
      "finale" = vše odemčeno. */
     gate: "finale",
@@ -84,8 +84,7 @@ window.DAY_CONFIG = {
     attemptText: "Pokus {n} z {max}",
     noTriesLeft: "Pokusy došly. Dárek navíc tentokrát nebude 😜",
     prizeTitle: "Dárek navíc je tvůj! 🎁",
-    prizeText: "(doplnit: co dostane, nebo kde ho najde)",
-    ticketWon: "Dárek navíc vyhrán! 🎁",
+    ticketWon: "Dárek navíc vyhrán!",
     ticketLost: "Tentokrát bez dárku navíc",
     attempts: 3,        // kolik her má na výhru (0 = neomezeně)
     difficulty: 0.6,    // jak dobře hraje Honzík: 0 = úplně náhodně, 1 = nikdy neprohraje
@@ -113,6 +112,17 @@ window.DAY_CONFIG = {
       { id: "d2", emoji: "🍝", title: "Těstoviny alá Honzík", text: "Domácí těstoviny se vším všudy.", meta: "Restaurace Jan" },
       { id: "d3", emoji: "🍜", title: "Running sushi", text: "Dumplingy, sushi a spousta malých talířků.", meta: "Restaurace za rohem" }
     ]
+  },
+
+  // Večerní překvapení po večeři: stírací kartička jako dopoledne
+  evening: {
+    kicker: "Po večeři",
+    title: "A ještě jedno překvapení pro Barušku",
+    lead: "Setři kartičku a uvidíš, co tě ještě čeká.",
+    scratchHint: "Setři mě",
+    scratchSub: "klikni a táhni 💗",
+    scratchSkip: "Nechce se ti stírat? Klikni sem",
+    activity: { emoji: "🤩", title: "Masáž na vyřešení všech bolavých svalíků.", text: "Můžeš využít dneska, nebo kdykoliv jindy.", meta: "Pokojíček" }
   },
 
   mood: {
@@ -150,12 +160,13 @@ window.DAY_CONFIG = {
   // Pětinásobné kliknutí na velké srdce na začátku ukáže tohle
   secret: "Našla jsi tajemství 🙈 Jsi moje zvědavé zlatíčko! Vyhrála jsi dárek navíc!",
   secretClose: "Jééé 💗",
+  secretTicket: "Tajný dárek nalezen!",   // řádek v souhrnu, jen když tajemství našla
 
   // Drobné texty rozhraní
   ui: {
     continue: "Pokračovat",
     seeDay: "Ukaž můj den",
-    steps: { intro: "Začátek", breakfast: "Snídaně", morning: "Překvapení", lunch: "Oběd", game: "Piškvorky", afternoon: "Odpoledne", dinner: "Večeře", mood: "Nálada", finale: "Tvůj den" },
+    steps: { intro: "Začátek", breakfast: "Snídaně", morning: "Překvapení", lunch: "Oběd", game: "Piškvorky", afternoon: "Odpoledne", dinner: "Večeře", evening: "Večerní překvapení", secret: "Tajemství", mood: "Nálada", finale: "Tvůj den" },
     yay: ["Skvělá volba 😋", "Ooo, dobrá volba 😍", "Jo! 🥰", "Perfektní 💗", "To se mi líbí 😊", "Máš vkus 💅"],
     niceTry: "Hezký pokus 😏",
     surprise: "Překvapení! 🥰",

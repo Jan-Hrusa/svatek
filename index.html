@@ -110,7 +110,6 @@
           <p class="game-status" aria-live="polite"></p>
           <div class="game-prize" hidden>
             <p class="game-prize-title" data-text="game.prizeTitle"></p>
-            <p data-text="game.prizeText"></p>
           </div>
           <div class="game-foot">
             <span class="game-tries"></span>
@@ -145,10 +144,32 @@
         </header>
         <div class="cards cards-stack reveal" data-options="dinner"></div>
       </div>
+      <div class="wrap scene-foot"><button class="btn btn-primary continue" type="button" data-next="evening"><span data-text="ui.continue"></span> <span aria-hidden="true">↓</span></button></div>
+    </section>
+
+    <!-- 7. Evening surprise (scratch card, same as the morning) -->
+    <section class="scene" id="evening" data-scene="evening" hidden>
+      <div class="wrap scene-grid">
+        <header class="scene-head">
+          <p class="kicker reveal" data-text="evening.kicker"></p>
+          <h2 class="reveal" data-text="evening.title"></h2>
+          <p class="lead reveal" data-text="evening.lead"></p>
+        </header>
+        <div class="scratch reveal">
+          <div class="scratch-card">
+            <span class="scratch-emoji" data-text="evening.activity.emoji"></span>
+            <h3 data-text="evening.activity.title"></h3>
+            <p data-text="evening.activity.text"></p>
+            <p class="meta" data-text="evening.activity.meta"></p>
+          </div>
+          <canvas class="scratch-cover" data-label="ui.scratchLabel"></canvas>
+          <button class="scratch-skip" type="button" data-text="evening.scratchSkip" hidden></button>
+        </div>
+      </div>
       <div class="wrap scene-foot"><button class="btn btn-primary continue" type="button" data-next="mood"><span data-text="ui.continue"></span> <span aria-hidden="true">↓</span></button></div>
     </section>
 
-    <!-- 7. Mood check -->
+    <!-- 8. Mood check -->
     <section class="scene scene-mood" id="mood" data-scene="mood" hidden>
       <div class="wrap mood-wrap">
         <p class="kicker reveal" data-text="mood.kicker"></p>
@@ -174,7 +195,7 @@
       </div>
     </section>
 
-    <!-- 8. Finale -->
+    <!-- 9. Finale -->
     <section class="scene scene-finale" id="finale" data-scene="finale" hidden>
       <div class="stars" aria-hidden="true"></div>
       <div class="wrap finale-grid">
