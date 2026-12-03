@@ -37,13 +37,17 @@
 
   /* ---------- Text from config ---------- */
   const get = (path) => path.split(".").reduce((o, k) => (o == null ? undefined : o[k]), C);
+  // Czech typography: a one-letter word (a, v, s, k, ...) must not end a line, so glue it to the next word
+  const cz = (t) => typeof t !== "string" ? t
+    : t.replace(/(^|[\s(„"])([aiksuvzoAIKSUVZO]) +/g, "$1$2\u00a0").replace(/(^|[\s(„"])([aiksuvzoAIKSUVZO]) +/g, "$1$2\u00a0");
+
   $$("[data-text]").forEach((el) => {
     const v = get(el.dataset.text);
-    if (v != null) el.textContent = v;
+    if (v != null) el.textContent = cz(v);
   });
   $$("[data-label]").forEach((el) => el.setAttribute("aria-label", get(el.dataset.label)));
-  $(".letter").append(...C.finale.letter.map((t) => Object.assign(document.createElement("p"), { textContent: t })));
-  document.title = `${C.intro.kicker}, ${C.nameVocative} 💗`;
+  $(".letter").append(...C.finale.letter.map((t) => Object.assign(document.createElement("p"), { textContent: cz(t) })));
+  document.title = `${C.intro.kicker} 💗`;
   document.documentElement.style.setProperty("--run-dur", (+C.runawaySeconds || 1) + "s");
 
   // Place the locked screen right after the last open section
@@ -57,7 +61,7 @@
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
-    if (text != null) n.textContent = text;
+    if (text != null) n.textContent = cz(text);
     return n;
   };
 
@@ -93,6 +97,7 @@
   ["breakfast", "dinner", "afternoon"].forEach((s) => {
     const box = $(`[data-options="${s}"]`);
     C[s].options.forEach((o) => box.append(optionButton(s, o)));
+    box.dataset.count = C[s].options.length; // CSS picks the column count from this
   });
   const split = $(".split");
   split.insertBefore(el("span", "split-or", C.afternoon.or), split.children[1]);
@@ -170,8 +175,7 @@
     const b = el("button", shut ? "shut" : null, shut ? "🔒" : DOTS[id]);
     b.type = "button";
     b.dataset.jump = id;
-    const t = !shut && C[id] && C[id].time ? `${C[id].time} · ` : "";
-    b.title = t + label;
+    b.title = label;
     b.setAttribute("aria-label", label);
     b.addEventListener("click", () => goTo(id));
     li.append(b);
@@ -259,6 +263,7 @@
   function makeRunaway(btn, onFlee) {
     const scene = btn.closest(".scene");
     const lines = get(btn.dataset.lines);
+    const avoid = $$("h1, h2, .kicker, .lead, .question, .btn, .menu-item, .option, .big-heart", scene).filter((o) => o !== btn);
     const dur = (+C.runawaySeconds || 1) * 1000;
     let n = 0, movingUntil = 0;
     btn.textContent = lines[0];
@@ -294,7 +299,13 @@
         const y = rand(minY, Math.max(minY, maxY));
         const hop = Math.hypot(x - cx, y - cy);
         const d = Math.hypot(zr.left + x + bw / 2 - px, zr.top + y + bh / 2 - py);
-        const score = hop < 140 || hop > 320 ? d - 10000 : d;
+        let score = hop < 140 || hop > 320 ? d - 10000 : d;
+        // Don't land on top of the text or the other buttons
+        const box = { l: zr.left + x - 8, t: zr.top + y - 8, r: zr.left + x + bw + 8, b: zr.top + y + bh + 8 };
+        for (const o of avoid) {
+          const a = o.getBoundingClientRect();
+          if (a.width && box.l < a.right && box.r > a.left && box.t < a.bottom && box.b > a.top) score -= 5000;
+        }
         if (score > bestD) { bestD = score; bestX = x; bestY = y; }
       }
       btn.style.left = bestX + "px";
@@ -322,7 +333,13 @@
   }
 
   makeRunaway($("#intro .runaway"), (n) => {
-    yes.style.transform = `scale(${Math.min(1.6, 1 + n * 0.08)})`;
+    // Grow, but never past the right edge of the screen
+    const r = yes.getBoundingClientRect();
+    const base = r.width / (parseFloat(yes.dataset.scale) || 1);
+    const fit = (innerWidth - r.left - 16) / base;
+    const k = Math.max(1, Math.min(1.6, fit, 1 + n * 0.08));
+    yes.dataset.scale = k;
+    yes.style.transform = `scale(${k})`;
   });
   makeRunaway($("#lunch .runaway"));
 
@@ -524,28 +541,28 @@
   function planRows() {
     const m = C.morning.activity;
     return [
-      [C.breakfast.time, find("breakfast")],
-      [C.morning.time, state.morning ? m : null],
-      [C.lunch.time, find("lunch") && { ...find("lunch"), meta: `${find("lunch").text} · ${find("lunch").meta}` }],
-      [C.afternoon.time, find("afternoon")],
-      [C.dinner.time, find("dinner")]
+      [UI.steps.breakfast, find("breakfast")],
+      [UI.steps.morning, state.morning ? m : null],
+      [UI.steps.lunch, find("lunch") && { ...find("lunch"), meta: `${find("lunch").text} · ${find("lunch").meta}` }],
+      [UI.steps.afternoon, find("afternoon")],
+      [UI.steps.dinner, find("dinner")]
     ];
   }
 
   function updateTicket() {
     const list = $(".ticket-list");
     list.textContent = "";
-    planRows().forEach(([time, o]) => {
+    planRows().forEach(([step, o]) => {
       const li = el("li");
-      const what = el("span", "what", o ? o.title : UI.notChosen);
-      what.append(el("span", "where", o ? o.meta : "…"));
-      li.append(el("span", "t", time), el("span", "e", o ? o.emoji : "❔"), what);
+      const what = el("span", "what");
+      what.append(el("span", "t", step), el("span", "name", o ? o.title : UI.notChosen), el("span", "where", o ? o.meta : "…"));
+      li.append(el("span", "e", o ? o.emoji : "❔"), what);
       list.append(li);
     });
   }
 
   function planText() {
-    const lines = planRows().map(([t, o]) => `${t}  ${o ? `${o.emoji} ${o.title} (${o.meta})` : UI.notChosen}`);
+    const lines = planRows().map(([t, o]) => `${t}: ${o ? `${o.emoji} ${o.title} (${o.meta})` : UI.notChosen}`);
     return `${C.finale.emailSubject}\n\n${lines.join("\n")}\n\n${UI.excitement}: ${state.mood || "?"} %`;
   }
 

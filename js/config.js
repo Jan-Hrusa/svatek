@@ -1,6 +1,6 @@
 /*
   Všechny texty stránky jsou tady, takže je můžeš měnit bez sahání do kódu.
-  Vše níže jsou ZATÍM ZÁSTUPNÉ texty: nahraď názvy, popisy, místa a časy.
+  Vše níže jsou ZATÍM ZÁSTUPNÉ texty: nahraď názvy, popisy a místa.
   Zachovej strukturu (čárky, uvozovky, závorky). Emoji můžeš dávat kamkoliv.
 */
 window.DAY_CONFIG = {
@@ -18,33 +18,32 @@ window.DAY_CONFIG = {
   name: "Baruška",
   nameVocative: "Baruško",                 // oslovení v nadpisu
   date: "4. prosince",
-  from: "Tvůj Jan",                         // podpis na konci (doplnit)
-  brand: "Tvůj den",                        // text vlevo nahoře
+  from: "Od Honzíka pro Barušku",                         // podpis na konci (doplnit)
+  brand: "Baruščin den dnů",                        // text vlevo nahoře
   storageKey: "svatek-2026",                // změň, pokud chceš smazat její uložené volby
 
   intro: {
-    kicker: "Všechno nejlepší k svátku",
-    lead: "Naplánoval jsem pro tebe celý den. Ty vybíráš, já se postarám o zbytek.",
-    question: "Jsi připravená na svůj den?",
-    yes: "Jasně, jdeme na to!",
-    noLines: ["Ne", "Opravdu?", "Fakt? 🥺", "Zkus to znovu", "Nechytíš mě 😜", "Kdepak", "Klikni na ano 💗"],
-    scrollCue: "tvůj den pokračuje dole"
+    kicker: "Všechno nejlepší k svátku Bobíku!!!",
+    lead: "Naplánoval jsem nám celý den. Ty si něco vybereš a já udělám vše v mých silách ti to splnit.",
+    question: "Jsi připravená na dnešek?",
+    yes: "ANOOOOIOO!!!!😃🥹🙂‍↕️",
+    noLines: ["Ne", "Opravdu?", "Fakt? 🥺", "Nechytíš nechytíš 😜", "Prde", "Já tu nejsem", "Klikni na ano 💗"],
+    scrollCue: "Co je asi dole...?"
   },
 
   breakfast: {
-    time: "9:00",
-    kicker: "Dobré ráno",
-    title: "Nejdřív to nejdůležitější: snídaně.",
-    lead: "Vyber si, jak začne tvůj den.",
+    kicker: "Dobré ráno holčičko",
+    title: "Nastartujeme holčičky den s: snídaní!!",
+    lead: "Vyber si z mých kulinářských pochoutek.",
     options: [
-      { id: "b1", emoji: "🥞", title: "Lívance do postele", text: "Nadýchané lívance s ovocem a kávou, přinesu ti je až do postele.", meta: "Doma · 45 min" },
-      { id: "b2", emoji: "🥐", title: "Útulná kavárna", text: "Croissant a flat white v malé kavárně ve městě.", meta: "Kavárna (doplnit) · 1 h" },
-      { id: "b3", emoji: "🍓", title: "Brunch", text: "Pořádný brunch: vajíčka, avokádový toast a čerstvý džus.", meta: "Podnik (doplnit) · 1,5 h" }
+      { id: "b1", emoji: "🎂", title: "Speciální svátkový dortíček", text: "Nadýchaný vanilkovo-čokoládový dortíček. Takový, jaký jsi ještě neviděla.🤫 (12 z 10 Bobíků doporučuje - 2 hlasovali dvakrát)", meta: "Až do postýlky · 10 min... pravděpodobně" },
+      { id: "b2", emoji: "🍽️", title: "Princeznovská krupicová kaše", text: "Kaše jako od šéfkuchaře. Místní delikatesa.", meta: "Pelíšek · 15 min" },
+      { id: "b3", emoji: "🧁", title: "Sladký jogurt mix", text: "Jogurt dochucený proteinem, banánkem a tajnou ingrediencí.", meta: "Podnik Jan · 10 min" },
+      { id: "b4", emoji: "❓", title: "Nebo něco úplně jiného?", text: "Vyber si sama, co bys ráda a řekni to Honzíkovi.", meta: "Podnik Jan · 10-45 min" }
     ]
   },
 
   morning: {
-    time: "11:00",
     kicker: "Dopoledne",
     title: "Pak malé překvapení.",
     lead: "Setři kartičku a uvidíš, co budeme dělat.",
@@ -55,7 +54,6 @@ window.DAY_CONFIG = {
   },
 
   lunch: {
-    time: "13:30",
     kicker: "Oběd",
     title: "Co si dáme k obědu?",
     lead: "Vyber si oběd.",
@@ -69,7 +67,6 @@ window.DAY_CONFIG = {
   },
 
   afternoon: {
-    time: "15:30",
     kicker: "Odpoledne",
     title: "Tohle, nebo tamto?",
     lead: "Dva plány na odpoledne. Rozhodni ty.",
@@ -81,7 +78,6 @@ window.DAY_CONFIG = {
   },
 
   dinner: {
-    time: "19:30",
     kicker: "Večer",
     title: "A na závěr: večeře.",
     lead: "Vyber si večeři, nebo nech rozhodnout osud.",
