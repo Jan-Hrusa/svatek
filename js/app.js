@@ -571,7 +571,16 @@
   const triesEl = $(".game-tries");
   const prizeEl = $(".game-prize");
   const pickBtns = $$(".pick-btn");
-  let board, over, busy, gMoves;
+  const modeSwitch = $(".mode-switch");
+  let board, over, busy, gMoves, turn; // turn: "her" | "his"
+  if (game.vsHuman == null) game.vsHuman = !!G.vsHuman;
+  modeSwitch.checked = game.vsHuman;
+  modeSwitch.addEventListener("change", () => {
+    if (inGame()) { modeSwitch.checked = game.vsHuman; return; }
+    game.vsHuman = modeSwitch.checked;
+    save();
+    newGame();
+  });
 
   function markSvg(mark, who) {
     const svg = document.createElementNS(SVGNS, "svg");
@@ -600,7 +609,7 @@
     const c = el("button", "cell");
     c.type = "button";
     c.setAttribute("aria-label", String(i + 1));
-    c.addEventListener("click", () => herMove(i));
+    c.addEventListener("click", () => cellClick(i));
     boardEl.append(c);
     return c;
   });
@@ -653,19 +662,29 @@
     render();
   }
 
-  function herMove(i) {
+  // A click places her mark on her turn; on his turn only when Honzík plays in person
+  function cellClick(i) {
     if (over || busy || board[i] || !game.mark || !canPlay()) return;
-    place(i, game.mark);
-    if (!over) hisTurn();
+    if (turn === "his" && !game.vsHuman) return;
+    place(i, turn === "her" ? game.mark : hisMark());
+    nextTurn();
   }
 
-  function hisTurn() {
+  function nextTurn() {
+    if (over) return;
+    turn = turn === "her" ? "his" : "her";
+    render();
+    if (turn === "his" && !game.vsHuman) computerMove();
+  }
+
+  function computerMove() {
     busy = true;
     render();
     setTimeout(() => {
       busy = false;
-      if (!over) place(hisChoice(), hisMark());
-      render();
+      if (over || game.vsHuman) return render();
+      place(hisChoice(), hisMark());
+      nextTurn();
     }, 650);
   }
 
@@ -693,8 +712,9 @@
     gMoves = 0;
     cells.forEach((c) => { c.textContent = ""; c.classList.remove("win"); });
     statusEl.textContent = "";
+    turn = G.sheStarts || game.mark === "x" ? "her" : "his";
     render();
-    if (game.mark && canPlay() && !G.sheStarts && hisMark() === "x") hisTurn();
+    if (turn === "his" && game.mark && canPlay() && !game.vsHuman) computerMove();
   }
 
   function render() {
@@ -703,11 +723,13 @@
       b.setAttribute("aria-pressed", String(game.mark === b.dataset.mark));
       b.disabled = playing || busy || !canPlay();
     });
-    const live = !!game.mark && !over && canPlay();
+    modeSwitch.disabled = playing || busy;
+    const live = !!game.mark && !over && canPlay() && (turn === "her" || game.vsHuman);
     boardEl.classList.toggle("waiting", !game.mark || !canPlay());
     cells.forEach((c, i) => { c.disabled = !live || busy || !!board[i]; });
     if (!over) {
-      statusEl.textContent = cz(!canPlay() ? G.noTriesLeft : !game.mark ? G.pickFirst : busy ? G.thinking : G.yourTurn);
+      statusEl.textContent = cz(!canPlay() ? G.noTriesLeft : !game.mark ? G.pickFirst
+        : turn === "her" ? G.yourTurn : game.vsHuman ? G.hisTurn : G.thinking);
     }
     prizeEl.hidden = !game.won;
     againBtn.hidden = !over || !canPlay();

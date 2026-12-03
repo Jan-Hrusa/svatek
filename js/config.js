@@ -76,6 +76,8 @@ window.DAY_CONFIG = {
     circles: "Kolečka",
     pickFirst: "Nejdřív si vyber křížky, nebo kolečka 👆",
     yourTurn: "Tvůj tah 💗",
+    hisTurn: "Na tahu je Honzík ✋",              // když hraje Honzík osobně
+    modeLabel: "Honzík hraje osobně 🙋‍♂️",        // přepínač nad hrou: zapnuto = hrajete spolu na jednom počítači
     thinking: "Honzík přemýšlí… 🤔",
     won: "Vyhrála jsi! 🥳",
     lost: "Honzík vyhrál 😜",
@@ -88,7 +90,8 @@ window.DAY_CONFIG = {
     ticketLost: "Tentokrát bez dárku navíc",
     attempts: 3,        // kolik her má na výhru (0 = neomezeně)
     difficulty: 0.6,    // jak dobře hraje Honzík: 0 = úplně náhodně, 1 = nikdy neprohraje
-    sheStarts: true     // true = vždycky začíná ona, false = začínají křížky
+    sheStarts: true,    // true = vždycky začíná ona, false = začínají křížky
+    vsHuman: false      // výchozí poloha přepínače: false = hraje počítač, true = Honzík osobně
   },
 
   afternoon: {

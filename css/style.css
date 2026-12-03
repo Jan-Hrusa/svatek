@@ -451,6 +451,33 @@ body:not(.started) .scroll-cue { visibility: hidden; }
 
 /* ---------- Tic-tac-toe ---------- */
 .game { display: grid; justify-items: center; gap: 18px; }
+/* Switch: computer opponent (off) or Honzík in person on the same device (on) */
+.game-mode { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 0.95rem; color: var(--muted); -webkit-user-select: none; user-select: none; }
+.mode-switch { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track {
+  position: relative;
+  width: 44px; height: 26px;
+  border-radius: 999px;
+  background: rgba(59, 29, 46, 0.18);
+  transition: background-color 0.25s;
+  flex: none;
+}
+.switch-thumb {
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(59, 29, 46, 0.25);
+  transition: transform 0.25s var(--ease);
+}
+.mode-switch:checked + .switch-track { background: var(--accent); }
+.mode-switch:checked + .switch-track .switch-thumb { transform: translateX(18px); }
+.mode-switch:checked ~ span:last-child { color: var(--ink); }
+.mode-switch:focus-visible + .switch-track { outline: 2px solid var(--accent); outline-offset: 3px; }
+.mode-switch:disabled ~ * { opacity: 0.5; }
+.game-mode:has(.mode-switch:disabled) { cursor: default; }
+
 .game-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
 .game-pick p { flex-basis: 100%; text-align: center; font-family: var(--serif); font-size: 1.25rem; }
 .pick-btn {
