@@ -89,10 +89,39 @@
           </div>
         </div>
       </div>
+      <div class="wrap scene-foot"><button class="btn btn-primary continue" type="button" data-next="game"><span data-text="ui.continue"></span> <span aria-hidden="true">↓</span></button></div>
+    </section>
+
+    <!-- 4. Tic-tac-toe -->
+    <section class="scene" id="game" data-scene="game" hidden>
+      <div class="wrap scene-grid">
+        <header class="scene-head">
+          <p class="kicker reveal" data-text="game.kicker"></p>
+          <h2 class="reveal" data-text="game.title"></h2>
+          <p class="lead reveal" data-text="game.lead"></p>
+        </header>
+        <div class="game reveal">
+          <div class="game-pick">
+            <p data-text="game.pick"></p>
+            <button class="pick-btn" type="button" data-mark="x" aria-pressed="false"></button>
+            <button class="pick-btn" type="button" data-mark="o" aria-pressed="false"></button>
+          </div>
+          <div class="game-board" role="group"></div>
+          <p class="game-status" aria-live="polite"></p>
+          <div class="game-prize" hidden>
+            <p class="game-prize-title" data-text="game.prizeTitle"></p>
+            <p data-text="game.prizeText"></p>
+          </div>
+          <div class="game-foot">
+            <span class="game-tries"></span>
+            <button class="btn btn-ghost game-again" type="button" data-text="game.again" hidden></button>
+          </div>
+        </div>
+      </div>
       <div class="wrap scene-foot"><button class="btn btn-primary continue" type="button" data-next="afternoon"><span data-text="ui.continue"></span> <span aria-hidden="true">↓</span></button></div>
     </section>
 
-    <!-- 4. Afternoon (this or that) -->
+    <!-- 5. Afternoon (this or that) -->
     <section class="scene" id="afternoon" data-scene="afternoon" hidden>
       <div class="wrap">
         <header class="scene-head scene-head-wide">
@@ -105,7 +134,7 @@
       <div class="wrap scene-foot"><button class="btn btn-primary continue" type="button" data-next="dinner"><span data-text="ui.continue"></span> <span aria-hidden="true">↓</span></button></div>
     </section>
 
-    <!-- 5. Dinner -->
+    <!-- 6. Dinner -->
     <section class="scene" id="dinner" data-scene="dinner" hidden>
       <div class="wrap scene-grid">
         <header class="scene-head">
@@ -119,7 +148,7 @@
       <div class="wrap scene-foot"><button class="btn btn-primary continue" type="button" data-next="mood"><span data-text="ui.continue"></span> <span aria-hidden="true">↓</span></button></div>
     </section>
 
-    <!-- 6. Mood check -->
+    <!-- 7. Mood check -->
     <section class="scene scene-mood" id="mood" data-scene="mood" hidden>
       <div class="wrap mood-wrap">
         <p class="kicker reveal" data-text="mood.kicker"></p>
@@ -145,7 +174,7 @@
       </div>
     </section>
 
-    <!-- 7. Finale -->
+    <!-- 8. Finale -->
     <section class="scene scene-finale" id="finale" data-scene="finale" hidden>
       <div class="stars" aria-hidden="true"></div>
       <div class="wrap finale-grid">

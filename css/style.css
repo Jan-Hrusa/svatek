@@ -23,6 +23,7 @@ body[data-scene="intro"]     { --bg: #fff1f5; }
 body[data-scene="breakfast"] { --bg: #fff4ee; }
 body[data-scene="morning"]   { --bg: #ffeef4; }
 body[data-scene="lunch"]     { --bg: #ffe8ef; }
+body[data-scene="game"]      { --bg: #ffe5f0; }
 body[data-scene="afternoon"] { --bg: #fde3ec; }
 body[data-scene="dinner"]    { --bg: #f7dbe8; }
 body[data-scene="mood"]      { --bg: #eed6e8; }
@@ -297,7 +298,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 body.started .scroll-cue { opacity: 0.8; }
 body:not(.started) .scroll-cue { visibility: hidden; }
 
-.floaters { position: absolute; inset: 0; pointer-events: none; }
+.floaters { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+.scene > .wrap { position: relative; z-index: 1; }
+/* Other sections get fewer, slower, fainter floaters (made in app.js) */
+.floaters-soft { opacity: 0.7; }
 .floaters span {
   position: absolute;
   bottom: -40px;
@@ -443,6 +447,76 @@ body:not(.started) .scroll-cue { visibility: hidden; }
 .menu-item:hover { background: #fff6f9; padding-inline: 14px; }
 .menu-item[aria-pressed="true"] { background: var(--accent-soft); padding-inline: 14px; }
 .menu-item[aria-pressed="true"] .title::after { content: " 💗"; font-size: 1.1rem; }
+
+/* ---------- Tic-tac-toe ---------- */
+.game { display: grid; justify-items: center; gap: 18px; }
+.game-pick { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; }
+.game-pick p { flex-basis: 100%; text-align: center; font-family: var(--serif); font-size: 1.25rem; }
+.pick-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 0 18px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  font-weight: 500;
+  transition: background-color 0.25s, color 0.25s, border-color 0.25s, opacity 0.25s;
+}
+.pick-btn svg { width: 18px; height: 18px; }
+.pick-btn:hover:not(:disabled) { border-color: var(--accent); }
+.pick-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.pick-btn[aria-pressed="true"] .mark { stroke: #fff; }
+.pick-btn:disabled { cursor: default; }
+.pick-btn:disabled:not([aria-pressed="true"]) { opacity: 0.45; }
+
+.game-board {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  width: min(340px, 100%);
+  aspect-ratio: 1;
+  transition: opacity 0.3s;
+}
+.game-board.waiting { opacity: 0.5; }
+.cell {
+  display: grid;
+  place-items: center;
+  padding: 20%;
+  border: 0;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s var(--ease), background-color 0.3s;
+}
+.cell:hover:not(:disabled) { transform: translateY(-2px); background: #fff6f9; }
+.cell:disabled { cursor: default; }
+.cell.win { background: var(--accent-soft); animation: pop 0.5s var(--ease); }
+.cell { min-width: 0; min-height: 0; }
+.cell svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mark { fill: none; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.cell .mark { animation: draw 0.4s var(--ease) both; }
+.mark.her { stroke: var(--accent); }
+.mark.his { stroke: var(--ink); opacity: 0.7; }
+.pick-btn .mark { stroke: var(--accent); stroke-width: 14; }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+.game-status { font-family: var(--serif); font-style: italic; font-size: 1.4rem; min-height: 1.5em; text-align: center; }
+.game-prize {
+  width: min(340px, 100%);
+  background: var(--card);
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow);
+  padding: 20px 22px;
+  text-align: center;
+  display: grid;
+  gap: 6px;
+  animation: pop 0.6s var(--ease);
+}
+.game-prize-title { font-family: var(--serif); font-size: 1.5rem; }
+.game-prize p:last-child { color: var(--muted); }
+.game-foot { display: flex; align-items: center; gap: 16px; min-height: 52px; }
+.game-tries { color: var(--muted); font-size: 0.95rem; }
 
 /* ---------- Afternoon split ---------- */
 .split {
@@ -672,8 +746,12 @@ body[data-scene="finale"] .timeline-track { background: rgba(255, 255, 255, 0.18
   .brand span:last-child { display: none; }
   .timeline { width: 78vw; }
   .menu { padding: 10px 16px; }
-  .menu-item { grid-template-columns: auto 1fr auto; }
+  /* Phone: restaurant line under the dish instead of a squeezed right column */
+  .menu-item { grid-template-columns: auto 1fr; row-gap: 2px; }
   .menu-item .dots { display: none; }
+  .menu-item .emoji { grid-row: span 2; }
+  .menu-item .meta { text-align: left; }
+  .menu-item .meta small { display: inline; margin-left: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

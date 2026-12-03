@@ -9,9 +9,9 @@
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const finePointer = matchMedia("(pointer: fine)").matches;
 
-  const ORDER = ["intro", "breakfast", "morning", "lunch", "afternoon", "dinner", "mood", "finale"];
+  const ORDER = ["intro", "breakfast", "morning", "lunch", "game", "afternoon", "dinner", "mood", "finale"];
   const DOTS = {
-    intro: "💗", breakfast: "☀️", morning: "✨", lunch: "🍽️",
+    intro: "💗", breakfast: "☀️", morning: "✨", lunch: "🍽️", game: "⭕",
     afternoon: "🌸", dinner: "🕯️", mood: "😊", finale: "🌙"
   };
   const LOVE = ["💗", "💕", "💖", "😊", "🥰", "✨", "💞", "😍"];
@@ -56,6 +56,9 @@
     const gateBtn = $(`.continue[data-next="${AFTER_GATE}"]`);
     if (gateBtn) gateBtn.dataset.next = "locked";
   }
+
+  // Tic-tac-toe progress: { mark: "x"|"o", played, finished, won }
+  const game = state.game = Object.assign({ mark: null, played: 0, finished: 0, won: false }, state.game);
 
   /* ---------- Option rendering ---------- */
   const el = (tag, cls, text) => {
@@ -130,7 +133,7 @@
     const r = ["intro"];
     const steps = [
       ["breakfast", state.started], ["morning", state.breakfast], ["lunch", state.morning],
-      ["afternoon", state.lunch], ["dinner", state.afternoon], ["mood", state.dinner],
+      ["game", state.lunch], ["afternoon", game.finished > 0], ["dinner", state.afternoon], ["mood", state.dinner],
       ["finale", state.mood >= C.mood.minAllowed]
     ];
     for (const [scene, ok] of steps) { if (!ok) break; r.push(scene); }
@@ -232,18 +235,25 @@
     goTo("breakfast");
   });
 
-  // Floating hearts and smileys in the intro background
-  const floaters = $(".floaters");
-  if (!reduced) {
-    for (let i = 0; i < 16; i++) {
+  // Floating hearts and smileys: dense in the intro, sparse and slow everywhere else
+  function addFloaters(box, count, minDur, maxDur, minSize, maxSize) {
+    if (reduced) return;
+    for (let i = 0; i < count; i++) {
       const s = el("span", null, pick(LOVE));
       s.style.left = rand(2, 98) + "%";
-      s.style.fontSize = rand(16, 34) + "px";
-      s.style.animationDuration = rand(14, 26) + "s";
-      s.style.animationDelay = -rand(0, 26) + "s";
-      floaters.append(s);
+      s.style.fontSize = rand(minSize, maxSize) + "px";
+      s.style.animationDuration = rand(minDur, maxDur) + "s";
+      s.style.animationDelay = -rand(0, maxDur) + "s";
+      box.append(s);
     }
   }
+  addFloaters($("#intro .floaters"), 16, 14, 26, 16, 34);
+  $$(".scene:not(.scene-intro)").forEach((scene) => {
+    const box = el("div", "floaters floaters-soft");
+    box.setAttribute("aria-hidden", "true");
+    scene.prepend(box);
+    addFloaters(box, 6, 26, 44, 14, 26);
+  });
 
   // Easter egg: click the big heart 5 times
   let heartClicks = 0;
@@ -535,6 +545,165 @@
   showMood(startMood);
   if (state.mood >= C.mood.minAllowed) msg.textContent = `${C.mood.done} 🥰`;
 
+  /* ---------- Tic-tac-toe ---------- */
+  const G = C.game;
+  const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const boardEl = $(".game-board");
+  const statusEl = $(".game-status");
+  const againBtn = $(".game-again");
+  const triesEl = $(".game-tries");
+  const prizeEl = $(".game-prize");
+  const pickBtns = $$(".pick-btn");
+  let board, over, busy, gMoves;
+
+  function markSvg(mark, who) {
+    const svg = document.createElementNS(SVGNS, "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("aria-hidden", "true");
+    // Both marks are <path> so pathLength (used for the draw-in animation) works everywhere
+    const shape = document.createElementNS(SVGNS, "path");
+    shape.setAttribute("d", mark === "x" ? "M18 18 L82 82 M82 18 L18 82" : "M50 16 A34 34 0 1 1 49.99 16");
+    shape.setAttribute("pathLength", "1");
+    shape.setAttribute("class", "mark " + who);
+    svg.append(shape);
+    return svg;
+  }
+
+  pickBtns.forEach((b) => {
+    b.append(markSvg(b.dataset.mark, "her"), el("span", null, b.dataset.mark === "x" ? G.crosses : G.circles));
+    b.addEventListener("click", () => {
+      if (gMoves > 0 && !over) return;
+      game.mark = b.dataset.mark;
+      save();
+      newGame();
+    });
+  });
+
+  const cells = Array.from({ length: 9 }, (_, i) => {
+    const c = el("button", "cell");
+    c.type = "button";
+    c.setAttribute("aria-label", String(i + 1));
+    c.addEventListener("click", () => herMove(i));
+    boardEl.append(c);
+    return c;
+  });
+
+  const hisMark = () => (game.mark === "x" ? "o" : "x");
+  const triesLeft = () => (G.attempts > 0 ? Math.max(0, G.attempts - game.played) : Infinity);
+  const inGame = () => gMoves > 0 && !over;
+  const canPlay = () => game.won || triesLeft() > 0 || inGame();
+
+  function winnerOf(b) {
+    for (const l of LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[0]] === b[l[2]]) return { mark: b[l[0]], line: l };
+    return b.every(Boolean) ? { mark: null, line: [] } : null;
+  }
+
+  // Minimax from the computer's side: +1 he wins, -1 she wins
+  function score(b, turn) {
+    const w = winnerOf(b);
+    if (w) return w.mark === hisMark() ? 1 : w.mark ? -1 : 0;
+    let best = turn === hisMark() ? -2 : 2;
+    for (let i = 0; i < 9; i++) {
+      if (b[i]) continue;
+      b[i] = turn;
+      const s = score(b, turn === "x" ? "o" : "x");
+      b[i] = null;
+      best = turn === hisMark() ? Math.max(best, s) : Math.min(best, s);
+    }
+    return best;
+  }
+
+  function hisChoice() {
+    const free = board.map((v, i) => (v ? null : i)).filter((i) => i !== null);
+    if (Math.random() >= (+G.difficulty || 0)) return pick(free);
+    let best = -2, bestMoves = [];
+    for (const i of free) {
+      board[i] = hisMark();
+      const s = score(board, game.mark);
+      board[i] = null;
+      if (s > best) { best = s; bestMoves = [i]; } else if (s === best) bestMoves.push(i);
+    }
+    return pick(bestMoves);
+  }
+
+  function place(i, mark) {
+    if (gMoves === 0) { game.played++; save(); } // a started game counts, so reloading doesn't give extra tries
+    gMoves++;
+    board[i] = mark;
+    cells[i].append(markSvg(mark, mark === game.mark ? "her" : "his"));
+    const w = winnerOf(board);
+    if (w) finish(w);
+    render();
+  }
+
+  function herMove(i) {
+    if (over || busy || board[i] || !game.mark || !canPlay()) return;
+    place(i, game.mark);
+    if (!over) hisTurn();
+  }
+
+  function hisTurn() {
+    busy = true;
+    render();
+    setTimeout(() => {
+      busy = false;
+      if (!over) place(hisChoice(), hisMark());
+      render();
+    }, 650);
+  }
+
+  function finish(w) {
+    over = true;
+    game.finished++;
+    w.line.forEach((i) => cells[i].classList.add("win"));
+    if (w.mark === game.mark) {
+      const first = !game.won;
+      game.won = true;
+      const r = boardEl.getBoundingClientRect();
+      burst(r.left + r.width / 2, r.top + r.height / 2, 30);
+      if (first) setTimeout(confettiRain, 300);
+    }
+    statusEl.textContent = cz(w.mark === game.mark ? G.won : w.mark ? G.lost : G.draw);
+    save();
+    refresh();
+    updateTicket();
+  }
+
+  function newGame() {
+    board = Array(9).fill(null);
+    over = false;
+    busy = false;
+    gMoves = 0;
+    cells.forEach((c) => { c.textContent = ""; c.classList.remove("win"); });
+    statusEl.textContent = "";
+    render();
+    if (game.mark && canPlay() && !G.sheStarts && hisMark() === "x") hisTurn();
+  }
+
+  function render() {
+    const playing = gMoves > 0 && !over;
+    pickBtns.forEach((b) => {
+      b.setAttribute("aria-pressed", String(game.mark === b.dataset.mark));
+      b.disabled = playing || busy || !canPlay();
+    });
+    const live = !!game.mark && !over && canPlay();
+    boardEl.classList.toggle("waiting", !game.mark || !canPlay());
+    cells.forEach((c, i) => { c.disabled = !live || busy || !!board[i]; });
+    if (!over) {
+      statusEl.textContent = cz(!canPlay() ? G.noTriesLeft : !game.mark ? G.pickFirst : busy ? G.thinking : G.yourTurn);
+    }
+    prizeEl.hidden = !game.won;
+    againBtn.hidden = !over || !canPlay();
+    const n = Math.min(G.attempts, inGame() || over ? game.played : game.played + 1);
+    triesEl.textContent = !(G.attempts > 0) || game.won ? ""
+      : canPlay() ? G.attemptText.replace("{n}", n).replace("{max}", G.attempts)
+      : over ? cz(G.noTriesLeft) : "";
+  }
+
+  againBtn.addEventListener("click", newGame);
+  newGame();
+
   /* ---------- Finale: ticket, send, restart ---------- */
   const find = (section) => (C[section].options || []).find((o) => o.id === state[section]);
 
@@ -544,6 +713,7 @@
       [UI.steps.breakfast, find("breakfast")],
       [UI.steps.morning, state.morning ? m : null],
       [UI.steps.lunch, find("lunch") && { ...find("lunch"), meta: `${find("lunch").text} · ${find("lunch").meta}` }],
+      [UI.steps.game, game.finished ? { emoji: game.won ? "🎁" : "⭕", title: game.won ? C.game.ticketWon : C.game.ticketLost, meta: "" } : null],
       [UI.steps.afternoon, find("afternoon")],
       [UI.steps.dinner, find("dinner")]
     ];
@@ -555,14 +725,15 @@
     planRows().forEach(([step, o]) => {
       const li = el("li");
       const what = el("span", "what");
-      what.append(el("span", "t", step), el("span", "name", o ? o.title : UI.notChosen), el("span", "where", o ? o.meta : "…"));
+      what.append(el("span", "t", step), el("span", "name", o ? o.title : UI.notChosen));
+      if (!o || o.meta) what.append(el("span", "where", o ? o.meta : "…"));
       li.append(el("span", "e", o ? o.emoji : "❔"), what);
       list.append(li);
     });
   }
 
   function planText() {
-    const lines = planRows().map(([t, o]) => `${t}: ${o ? `${o.emoji} ${o.title} (${o.meta})` : UI.notChosen}`);
+    const lines = planRows().map(([t, o]) => `${t}: ${o ? `${o.emoji} ${o.title}${o.meta ? ` (${o.meta})` : ""}` : UI.notChosen}`);
     return `${C.finale.emailSubject}\n\n${lines.join("\n")}\n\n${UI.excitement}: ${state.mood || "?"} %`;
   }
 

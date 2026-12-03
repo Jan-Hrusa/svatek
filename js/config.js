@@ -7,7 +7,7 @@ window.DAY_CONFIG = {
 
   /* ===== BRÁNA: kam až se může dostat =====
      Poslední sekce, kterou smí otevřít. Za ní uvidí jen „zamčeno“.
-     Pořadí: "intro" → "breakfast" → "morning" → "lunch" → "afternoon" → "dinner" → "mood" → "finale"
+     Pořadí: "intro" → "breakfast" → "morning" → "lunch" → "game" → "afternoon" → "dinner" → "mood" → "finale"
      Pro odemčení dalšího kousku dne přepiš hodnotu na další sekci a ulož (online: commit + push).
      "finale" = vše odemčeno. */
     gate: "finale",
@@ -45,35 +45,61 @@ window.DAY_CONFIG = {
 
   morning: {
     kicker: "Dopoledne",
-    title: "Pak malé překvapení.",
+    title: "Teď malé překvapení pro Barušku",
     lead: "Setři kartičku a uvidíš, co budeme dělat.",
     scratchHint: "Setři mě",
     scratchSub: "klikni a táhni 💗",
     scratchSkip: "Nechce se ti stírat? Klikni sem",
-    activity: { emoji: "💅", title: "Wellness a nehty", text: "Hýčkání objednané jen pro tebe. Odpočívej, o všechno je postaráno.", meta: "Místo (doplnit) · 2 h" }
+    activity: { emoji: "🧑‍🦲", title: "Vousy, vousy, všude vousy", text: "Pro moji holčičku, nechám si oholit tvářičku.", meta: "Koupelna · 30 min" }
   },
 
   lunch: {
     kicker: "Oběd",
     title: "Co si dáme k obědu?",
-    lead: "Vyber si oběd.",
-    skipLines: ["Vynechat oběd", "Žádné vynechávání 🙅‍♀️", "Musíš se najíst", "Hladová holka = nevrlá holka", "😋 Jíst!"],
+    lead: "Vyber si oběd zlatíčko.",
+    skipLines: ["Vynechat oběd", "Žádné vynechávání 🙅‍♀️", "Musíš se napapat", "Hungry girlie = grumpy girlie", "HAM HAM HAM", "😋 Jíst!"],
     options: [
-      { id: "l1", emoji: "🍣", title: "Sushi", text: "Restaurace (doplnit)", meta: "~1 h" },
-      { id: "l2", emoji: "🍝", title: "Těstoviny", text: "Restaurace (doplnit)", meta: "~1 h" },
-      { id: "l3", emoji: "🥗", title: "Poke bowl", text: "Restaurace (doplnit)", meta: "~45 min" },
-      { id: "l4", emoji: "🍔", title: "Burger", text: "Restaurace (doplnit)", meta: "~1 h" }
+      { id: "l1", emoji: "🍲", title: "Polévka dle výběru", text: "Dovozem až do pusinky", meta: "~1 h" },
+      { id: "l2", emoji: "🍝", title: "Těstoviny alá Honzík", text: "Restaurace Jan", meta: "~1 h" },
+      { id: "l3", emoji: "🥗", title: "Poke bowl", text: "Restaurace Jan (čarovný dovoz)", meta: "~45 min" },
+      { id: "l4", emoji: "🍔", title: "Burger", text: "Restaurace Jan (masitá pobočka)", meta: "~1 h" }
     ]
+  },
+
+  // Piškvorky po obědě. Když vyhraje, dostane dárek navíc.
+  game: {
+    kicker: "Malá hra",
+    title: "Zahrajeme si piškvorky?",
+    lead: "Když mě porazíš, dostaneš ode mě dárek navíc 🎁",
+    pick: "Za co chceš hrát?",
+    crosses: "Křížky",
+    circles: "Kolečka",
+    pickFirst: "Nejdřív si vyber křížky, nebo kolečka 👆",
+    yourTurn: "Tvůj tah 💗",
+    thinking: "Honzík přemýšlí… 🤔",
+    won: "Vyhrála jsi! 🥳",
+    lost: "Honzík vyhrál 😜",
+    draw: "Remíza 🤝",
+    again: "Hrát znovu",
+    attemptText: "Pokus {n} z {max}",
+    noTriesLeft: "Pokusy došly. Dárek navíc tentokrát nebude 😜",
+    prizeTitle: "Dárek navíc je tvůj! 🎁",
+    prizeText: "(doplnit: co dostane, nebo kde ho najde)",
+    ticketWon: "Dárek navíc vyhrán! 🎁",
+    ticketLost: "Tentokrát bez dárku navíc",
+    attempts: 3,        // kolik her má na výhru (0 = neomezeně)
+    difficulty: 0.6,    // jak dobře hraje Honzík: 0 = úplně náhodně, 1 = nikdy neprohraje
+    sheStarts: true     // true = vždycky začíná ona, false = začínají křížky
   },
 
   afternoon: {
     kicker: "Odpoledne",
-    title: "Tohle, nebo tamto?",
-    lead: "Dva plány na odpoledne. Rozhodni ty.",
+    title: "Tohle, nebo tamto?🤔",
+    lead: "Dva plány na odpoledne. Vyber si.",
     or: "nebo",
     options: [
-      { id: "a1", emoji: "🎨", title: "Keramická dílna", text: "Vyrobíme si spolu něco roztomilého vlastníma rukama.", meta: "Ateliér (doplnit) · 2 h" },
-      { id: "a2", emoji: "🌸", title: "Procházka a dezert", text: "Pomalá procházka parkem a pak nejlepší dezert ve městě.", meta: "Park (doplnit) · 2 h" }
+      { id: "a1", emoji: "🛁", title: "Relaxace ve vířivce", text: "Hezky si popovídáme na střeše ve vířivce.", meta: "Střecha · 2 h" },
+      { id: "a2", emoji: "🌸", title: "Procházka a dezert", text: "Pomalá procházka s nejlepší zmrzlinou na světě.", meta: "Okolí · 2 h" }
     ]
   },
 
@@ -83,53 +109,53 @@ window.DAY_CONFIG = {
     lead: "Vyber si večeři, nebo nech rozhodnout osud.",
     fate: "Ať rozhodne osud",
     options: [
-      { id: "d1", emoji: "🍷", title: "Italská", text: "Svíčky, víno a domácí těstoviny.", meta: "Restaurace (doplnit)" },
-      { id: "d2", emoji: "🥩", title: "Steakhouse", text: "Pořádný steak se vším všudy.", meta: "Restaurace (doplnit)" },
-      { id: "d3", emoji: "🍜", title: "Asijská", text: "Dumplingy, nudle a spousta malých talířků.", meta: "Restaurace (doplnit)" }
+      { id: "d1", emoji: "🍣", title: "Sushi", text: "Oblíbené súšo", meta: "Restaurace v postýlce" },
+      { id: "d2", emoji: "🍝", title: "Těstoviny alá Honzík", text: "Domácí těstoviny se vším všudy.", meta: "Restaurace Jan" },
+      { id: "d3", emoji: "🍜", title: "Running sushi", text: "Dumplingy, sushi a spousta malých talířků.", meta: "Restaurace za rohem" }
     ]
   },
 
   mood: {
     kicker: "Rychlá kontrola",
-    title: "Jak moc se těšíš?",
+    title: "Jak moc se těšíš?🤔",
     lead: "Buď upřímná. (Správná odpověď je jen jedna.)",
     minAllowed: 70,     // níž to nastavit nejde, posuvník odskočí zpátky
     tooLow: "Špatná odpověď, zkus to znovu 😤",
-    done: "To rád slyším"
+    done: "HURÁÁÁÁ"
   },
 
   finale: {
     kicker: "Tvůj den",
-    title: "Tady je plán, lásko.",
+    title: "Tady je plán, holčičko moje.",
     letter: [
-      "Místo pro dopis (doplnit). Napiš sem něco osobního: proč ji miluješ, vzpomínku z tohoto roku, na co se těšíš.",
-      "Sem se hodí i druhý krátký odstavec."
+      "Ahoj Baruško. Jestli jsi došla až sem, tak to znamená, že jsi zvládla celý svůj speciální den. Víš, že dneska všechny Barušky slavily to, že máš svátek? Chci ti říct, že mi přijdeš neskutečně krásná, jsem na tebe moc pyšný a že si tě moc vážím. Každý den mi děláš radost a maluješ mi úsměv na obličej. Jsi moje zlatíčko. Doufám, že sis dnešek moc užila! Miluju tě!",
+      "Mimochodem... Všechny dárečky na tebe budou čekat doma.🤫"
     ],
     ticketTitle: "Tvůj svátek",
     send: "Poslat můj plán",
     restart: "Začít znovu",
     // Kam „Poslat můj plán“ doručí její volby. Prázdný e-mail = plán se jen zkopíruje do schránky.
-    email: "",
+    email: "john.hrusa@gmail.com",
     emailSubject: "Můj plán na svátek 💗"
   },
 
   // Obrazovka za bránou
   locked: {
-    kicker: "Pokračování příště",
-    title: "Tady to pro teď končí.",
-    lead: "Další část dne se odemkne později. Buď trpělivá 😘",
+    kicker: "Pokračování za chvilku",
+    title: "Tady to zatím končí.",
+    lead: "Další část dne se odemkne později. Buď trpělivá holčičko😘",
     dot: "Zatím zamčeno"
   },
 
   // Pětinásobné kliknutí na velké srdce na začátku ukáže tohle
-  secret: "Našla jsi tajemství 🙈 (doplnit: vtip nebo kompliment, kterému rozumíte jen vy dva)",
+  secret: "Našla jsi tajemství 🙈 Jsi moje zvědavé zlatíčko! Vyhrála jsi dárek navíc!",
   secretClose: "Jééé 💗",
 
   // Drobné texty rozhraní
   ui: {
     continue: "Pokračovat",
     seeDay: "Ukaž můj den",
-    steps: { intro: "Začátek", breakfast: "Snídaně", morning: "Překvapení", lunch: "Oběd", afternoon: "Odpoledne", dinner: "Večeře", mood: "Nálada", finale: "Tvůj den" },
+    steps: { intro: "Začátek", breakfast: "Snídaně", morning: "Překvapení", lunch: "Oběd", game: "Piškvorky", afternoon: "Odpoledne", dinner: "Večeře", mood: "Nálada", finale: "Tvůj den" },
     yay: ["Skvělá volba 😋", "Ooo, dobrá volba 😍", "Jo! 🥰", "Perfektní 💗", "To se mi líbí 😊", "Máš vkus 💅"],
     niceTry: "Hezký pokus 😏",
     surprise: "Překvapení! 🥰",
