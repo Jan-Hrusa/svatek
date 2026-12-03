@@ -10,7 +10,7 @@ window.DAY_CONFIG = {
      Pořadí: "intro" → "breakfast" → "morning" → "lunch" → "afternoon" → "dinner" → "mood" → "finale"
      Pro odemčení dalšího kousku dne přepiš hodnotu na další sekci a ulož (online: commit + push).
      "finale" = vše odemčeno. */
-  gate: "breakfast",
+    gate: "finale",
 
   /* Jak pomalu utíkají tlačítka „Ne“ a „Vynechat oběd“ (sekundy jednoho přesunu). Víc = pomaleji. */
   runawaySeconds: 1.1,
@@ -33,7 +33,7 @@ window.DAY_CONFIG = {
 
   breakfast: {
     kicker: "Dobré ráno holčičko",
-    title: "Nastartujeme holčičky den s: snídaní!!",
+    title: "Nastartujeme holčičky den se snídaní!!",
     lead: "Vyber si z mých kulinářských pochoutek.",
     options: [
       { id: "b1", emoji: "🎂", title: "Speciální svátkový dortíček", text: "Nadýchaný vanilkovo-čokoládový dortíček. Takový, jaký jsi ještě neviděla.🤫 (12 z 10 Bobíků doporučuje - 2 hlasovali dvakrát)", meta: "Až do postýlky · 10 min... pravděpodobně" },
