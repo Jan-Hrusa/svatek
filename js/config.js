@@ -10,7 +10,7 @@ window.DAY_CONFIG = {
      Pořadí: "intro" → "breakfast" → "morning" → "lunch" → "game" → "afternoon" → "dinner" → "evening" → "mood" → "finale"
      Pro odemčení dalšího kousku dne přepiš hodnotu na další sekci a ulož (online: commit + push).
      "finale" = vše odemčeno. */
-    gate: "dinner",
+    gate: "evening",
 
   /* Jak pomalu utíkají tlačítka „Ne“ a „Vynechat oběd“ (sekundy jednoho přesunu). Víc = pomaleji. */
   runawaySeconds: 1.1,
